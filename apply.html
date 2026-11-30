@@ -131,6 +131,14 @@ section{padding-block:100px}
 .apply .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:12px;line-height:1.8;margin-top:20px}
 .apply .chk input{margin-top:5px;accent-color:var(--gold);width:16px;height:16px;flex:none}
 .apply .chk a{color:var(--ink)}
+.apply .plabel{font-size:13px;font-weight:700;margin:16px 0 6px}
+.apply .plabel em{font-style:normal;font-size:10px;font-weight:500;background:var(--gold);color:#fff;padding:1px 7px;margin-left:8px;vertical-align:2px}
+.apply .pay{display:grid;gap:8px}
+.apply .pay label{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:500;background:#fff;border:1px solid var(--line);padding:12px 14px;cursor:pointer}
+.apply .pay label:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px rgba(168,138,85,.15)}
+.apply .pay input{accent-color:var(--gold);margin-top:4px;width:16px;height:16px;flex:none}
+.apply .pay b{display:block;font-size:14px}
+.apply .pay span{font-size:12px;color:#6b655b;line-height:1.6}
 .apply .btn::after{display:none}
 .apply .btn{width:100%;margin-top:22px;padding-block:19px;font-size:16px;cursor:pointer;font-family:inherit}
 .apply .btn.light{background:var(--deep);border-color:var(--deep);color:#fff}
@@ -379,8 +387,8 @@ footer a{color:#8a857b}
       <li>特典：つっちー主催の瞑想コミュニティ「KUU」に12月・1月の2ヶ月間無料で参加</li>
     </ul>
     <div class="split">
-      <b>クレジットカードの分割払いができます</b>
-      決済画面で「一括」か「分割」を選べます。分割の回数もそこで選べます。<br>
+      <b>クレジットカード（一括・分割）と銀行振込が選べます</b>
+      カードは決済画面で「一括」か「分割」を選べます。銀行振込の方には、振込先をメールでお送りします。<br>
       ※ 日本で発行された Visa・Mastercard・JCB のクレジットカードが対象です（デビットカード・プリペイドカードは不可）。<br>
       ※ 分割の手数料や選べる回数は、お使いのカード会社によって異なります。
     </div>
@@ -390,11 +398,16 @@ footer a{color:#8a857b}
       <input id="f-name" name="name" type="text" autocomplete="name" placeholder="例）土屋 千穂" required>
       <label for="f-email">メールアドレス<em>必須</em></label>
       <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="例）you@example.com" required>
+      <p class="plabel">お支払い方法<em>必須</em></p>
+      <div class="pay">
+        <label><input type="radio" name="pay" value="card" checked> <span><b>クレジットカード</b>一括・分割を選べます</span></label>
+        <label><input type="radio" name="pay" value="bank"> <span><b>銀行振込</b>振込先をメールでお送りします</span></label>
+      </div>
       <input type="text" name="company" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <label class="chk"><input id="f-agree" type="checkbox" required> <span><a href="terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>に同意します</span></label>
       <p class="err" id="f-err" hidden></p>
       <button class="btn light" type="submit" id="f-submit">申し込んで、決済へ進む</button>
-      <p class="fnote">送信すると決済ページ（Stripe）に移ります。一括・分割はそこで選べます。</p>
+      <p class="fnote" id="f-note">送信すると決済ページ（Stripe）に移ります。一括・分割はそこで選べます。</p>
     </form>
   </div>
 </div></section>
@@ -438,6 +451,12 @@ const STRIPE_LINK = "https://buy.stripe.com/6oU4gzeBNbOx2x8gM46g80R";
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbyUsdAaccVQUo-dpqVONQzHMk9eBuFDLblYPl685n96fbOaE0OBr5KsmgGovenGEC4p/exec";
 
 const form = document.getElementById('apply-form');
+const note = document.getElementById('f-note');
+form.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => {
+  const bank = form.querySelector('input[name=pay]:checked').value === 'bank';
+  document.getElementById('f-submit').textContent = bank ? '銀行振込で申し込む' : '申し込んで、決済へ進む';
+  note.textContent = bank ? '送信すると、振込先をメールでお送りします（振込手数料はご負担ください）。' : '送信すると決済ページ（Stripe）に移ります。一括・分割はそこで選べます。';
+}));
 const err = document.getElementById('f-err');
 const btn = document.getElementById('f-submit');
 function showErr(m){ err.textContent = m; err.hidden = false; }
@@ -451,8 +470,9 @@ form.addEventListener('submit', e => {
   if (!document.getElementById('f-agree').checked) return showErr('利用規約と特定商取引法に基づく表記への同意にチェックを入れてください。');
   btn.disabled = true; btn.textContent = '送信しています…';
   const params = new URLSearchParams(location.search);
-  const data = { kind:'bootcamp', name, email, company: form.company.value, ref: params.get('ref') || '', page: location.href };
-  const go = () => { location.href = STRIPE_LINK + '?prefilled_email=' + encodeURIComponent(email); };
+  const pay = (form.querySelector('input[name=pay]:checked') || {}).value === 'bank' ? 'bank' : 'card';
+  const data = { kind:'bootcamp', name, email, pay, company: form.company.value, ref: params.get('ref') || '', page: location.href };
+  const go = () => { location.href = pay === 'bank' ? 'thanks.html?pay=bank' : STRIPE_LINK + '?prefilled_email=' + encodeURIComponent(email); };
   const timer = setTimeout(go, 4000); // 記録が遅くても決済へ進める
   fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) })
     .catch(() => {}).finally(() => { clearTimeout(timer); go(); });
