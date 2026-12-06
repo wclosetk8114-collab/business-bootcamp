@@ -251,9 +251,14 @@ footer a{color:#8a857b}
 .bonus h3{font-family:"Shippori Mincho","Yu Mincho",serif;font-size:18px;font-weight:500;line-height:1.6;margin:0 0 8px}
 .bonus p{font-size:14px;color:#6b655b;line-height:1.9;margin:0}
 @media (max-width:640px){.bonus{flex-direction:column;gap:8px;padding:22px 20px}.bonus h3{font-size:16px}}
+
+.dl-bar{background:#23211d;color:#f4efe6;text-align:center;font-size:13px;letter-spacing:.06em;padding:10px 16px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dl-bar b{font-weight:500}
+.dl-bar span{color:#1f1c17;background:#c4a672;padding:2px 12px;border-radius:999px;font-weight:700}
 </style>
 </head>
 <body>
+<div class="dl-bar" id="dl-bar"><b>お申し込み締切：12月9日（水）23:59</b><span id="dl-left"></span></div>
 
 <div class="wrap top"><span>SECRET PROJECT</span><span>MURANUSHI × TSUCCHI</span></div>
 
@@ -379,6 +384,7 @@ footer a{color:#8a857b}
     <p class="was"><s>300,000円</s><span>⇨</span></p>
     <div class="yen" style="margin-top:4px">150,000円<small>（税別）</small></div>
     <p class="tax">税込 165,000円</p>
+    <p class="tax" style="color:#c4a672">お申し込み締切：12月9日（水）23:59</p>
     <ul>
       <li>村主悠真のミニグルコン（月1回・全2回・1人10分以内／初回12月10日（木）21:30〜）</li>
       <li>つっちーの才能の見える化・ゴール設定サポート＋毎週のZoom（2ヶ月）</li>
@@ -441,7 +447,7 @@ footer a{color:#8a857b}
 <footer><div class="wrap"><span>SECRET PROJECT</span><span class="links"><a href="terms.html">利用規約</a><a href="tokushoho.html">特定商取引法に基づく表記</a></span></div></footer>
 
 <div class="sticky" id="sticky">
-  <div class="p">2026年12月スタート<b>2ヶ月限定・オンライン</b></div>
+  <div class="p">12月9日（水）23:59締切<b>2ヶ月限定・オンライン</b></div>
   <a class="btn light" href="#apply-form">申し込む</a>
 </div>
 
@@ -484,6 +490,19 @@ const band = document.getElementById('price');
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(es => es.forEach(e => bar.classList.toggle('hide', e.isIntersecting)), {threshold: .15}).observe(band);
 }
+</script>
+<script>
+(function(){
+  var end = new Date('2026-12-09T23:59:59+09:00').getTime();
+  var bar = document.getElementById('dl-bar'), el = document.getElementById('dl-left');
+  function tick(){
+    var ms = end - Date.now();
+    if (ms <= 0) { bar.style.display = 'none'; return; }
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
+    el.textContent = d > 0 ? ('あと' + d + '日' + h + '時間') : ('本日締切・あと' + h + '時間');
+  }
+  tick(); setInterval(tick, 60000);
+})();
 </script>
 </body>
 </html>

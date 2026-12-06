@@ -100,9 +100,14 @@
 .bonus h3{font-family:"Shippori Mincho","Yu Mincho",serif;font-size:18px;font-weight:500;line-height:1.6;margin:0 0 8px}
 .bonus p{font-size:14px;color:#6b655b;line-height:1.9;margin:0}
 @media (max-width:640px){.bonus{flex-direction:column;gap:8px;padding:22px 20px}.bonus h3{font-size:16px}}
+
+.dl-bar{background:#23211d;color:#f4efe6;text-align:center;font-size:13px;letter-spacing:.06em;padding:10px 16px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dl-bar b{font-weight:500}
+.dl-bar span{color:#1f1c17;background:#c4a672;padding:2px 12px;border-radius:999px;font-weight:700}
 </style>
 </head>
 <body>
+<div class="dl-bar" id="dl-bar"><b>お申し込み締切：12月9日（水）23:59</b><span id="dl-left"></span></div>
 
 
 <div class="wrap top"><span>SECRET PROJECT</span><span>MURANUSHI × TSUCCHI</span></div>
@@ -267,6 +272,7 @@
       <dt>内容</dt><dd>村主悠真のミニグルコン（月1回・全2回・1人10分以内／初回12月10日（木）21:30〜）／つっちーの才能の見える化・ゴール設定サポート・毎週のZoom（何を・どれくらい・どう動くかをお伝えします）／特典：つっちー主催の瞑想コミュニティ「KUU」12月・1月無料</dd>
       <dt>講師</dt><dd>村主悠真・つっちー</dd>
       <dt>開催時期</dt><dd>2026年12月〜2027年1月</dd>
+      <dt>申込締切</dt><dd>12月9日（水）23:59</dd>
       <dt>説明会</dt><dd>個別説明会（オンライン・無料）。ご都合のいい日時を予約できます。アーカイブ（録画）でも見られます。</dd>
       <dt>料金</dt><dd>個別説明会でご案内します</dd>
     </dl>
@@ -356,6 +362,19 @@
     fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) })
       .catch(function(){}).then(function(){ clearTimeout(timer); finish(); });
   });
+})();
+</script>
+<script>
+(function(){
+  var end = new Date('2026-12-09T23:59:59+09:00').getTime();
+  var bar = document.getElementById('dl-bar'), el = document.getElementById('dl-left');
+  function tick(){
+    var ms = end - Date.now();
+    if (ms <= 0) { bar.style.display = 'none'; return; }
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
+    el.textContent = d > 0 ? ('あと' + d + '日' + h + '時間') : ('本日締切・あと' + h + '時間');
+  }
+  tick(); setInterval(tick, 60000);
 })();
 </script>
 </body>
